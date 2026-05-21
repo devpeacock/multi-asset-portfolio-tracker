@@ -30,3 +30,6 @@ classes/
 
 # Local tooling (preview launch config)
 .claude/
+
+# Local presentation materials (slides, speaker notes, AI generation prompts)
+presentation/
