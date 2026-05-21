@@ -73,10 +73,8 @@ kpi_box <- function(label, value, sub = NULL, sub_class = "") {
       if (!is.null(sub)) div(class = paste("kpi-delta", sub_class), sub))
 }
 
-# Default state: the bundled sample portfolio.
-default_pf <- Portfolio$new(sample_transactions, sample_prices, "Sample Portfolio")
-
-# A "coming together" placeholder is not needed; every tab is implemented below.
+# No default portfolio: the dashboard starts empty until the user uploads a
+# transaction CSV (or loads the bundled example) from the empty-state screen.
 
 # ---- UI ----------------------------------------------------------------------
 ui <- dashboardPage(
@@ -96,6 +94,30 @@ ui <- dashboardPage(
   ),
   dashboardBody(
     tags$head(tags$link(rel = "stylesheet", type = "text/css", href = "custom.css")),
+
+    # Empty state: shown until a portfolio is loaded.
+    conditionalPanel(
+      condition = "!output.data_loaded",
+      div(class = "mpt-empty",
+        div(class = "mpt-empty-card",
+          div(class = "mpt-empty-icon", icon("cloud-arrow-up")),
+          h1("UPLOAD YOUR PORTFOLIO"),
+          p(class = "mpt-empty-sub",
+            "The dashboard is empty until you load a transaction list."),
+          fileInput("file", NULL, accept = ".csv",
+                    buttonLabel = "Choose CSV...", placeholder = "No file selected"),
+          actionButton("build", "Analyze portfolio", class = "btn-primary"),
+          div(class = "mpt-empty-or", "or"),
+          actionButton("load_sample", "Load example portfolio"),
+          p(class = "mpt-empty-note", HTML(
+            "Expected columns: <code>ticker, asset_class, quantity, buy_date, buy_price, sell_date, sell_price</code>.<br/>Positions are valued against the bundled price history — covered tickers: NVDA, MSFT, GOOGL, AAPL, AMZN, JPM, XOM, JNJ, GLD, SLV, BTC-USD, SOL-USD."))
+        )
+      )
+    ),
+
+    # Dashboard: shown once a portfolio is loaded.
+    conditionalPanel(
+      condition = "output.data_loaded",
     tabItems(
       # --- Overview ---
       tabItem("overview",
@@ -172,17 +194,15 @@ ui <- dashboardPage(
       # --- Data ---
       tabItem("data",
         fluidRow(
-          box(width = 4, title = "Data source",
-              radioButtons("source", NULL,
-                           c("Sample portfolio" = "sample", "Upload transactions CSV" = "upload")),
-              conditionalPanel("input.source == 'upload'",
-                               fileInput("file", "Transactions CSV", accept = ".csv")),
-              actionButton("build", "Build portfolio", class = "btn-primary"),
-              helpText("Uploaded portfolios are valued against the bundled price",
-                       "history, so use the covered tickers (see the sample file).")),
+          box(width = 4, title = "Current data",
+              uiOutput("data_summary"),
+              br(),
+              actionButton("replace_data", "Upload different data", class = "btn-primary"),
+              helpText("Clears the current portfolio and returns to the upload screen.")),
           box(width = 8, title = "Transactions (lots)", DTOutput("tx_table"))
         )
       )
+    )
     )
   )
 )
@@ -191,26 +211,40 @@ ui <- dashboardPage(
 server <- function(input, output, session) {
 
   # ---- Zone 2: reactive state and intermediates ----
-  rv <- reactiveValues(pf = default_pf, tx = sample_transactions)
+  rv <- reactiveValues(pf = NULL, tx = NULL)
+
+  # Drives the empty-state vs. dashboard conditionalPanels.
+  output$data_loaded <- reactive(!is.null(rv$pf))
+  outputOptions(output, "data_loaded", suspendWhenHidden = FALSE)
 
   observeEvent(input$build, {
+    if (is.null(input$file)) {
+      showNotification("Please choose a CSV file first.", type = "warning")
+      return()
+    }
     tryCatch({
-      tx <- if (identical(input$source, "upload")) {
-        req(input$file)
-        import_transactions(input$file$datapath)
-      } else {
-        sample_transactions
-      }
-      rv$pf <- Portfolio$new(tx, sample_prices, name = "Portfolio")
+      tx <- import_transactions(input$file$datapath)
+      rv$pf <- Portfolio$new(tx, sample_prices, name = "My Portfolio")
       rv$tx <- tx
-      showNotification("Portfolio built successfully.", type = "message")
+      showNotification("Portfolio loaded.", type = "message")
     }, error = function(e) {
-      showNotification(paste("Could not build portfolio:", conditionMessage(e)),
-                       type = "error", duration = 8)
+      showNotification(paste("Could not load portfolio:", conditionMessage(e)),
+                       type = "error", duration = 10)
     })
   })
 
-  pf       <- reactive(rv$pf)
+  observeEvent(input$load_sample, {
+    rv$tx <- sample_transactions
+    rv$pf <- Portfolio$new(sample_transactions, sample_prices, name = "Example Portfolio")
+    showNotification("Example portfolio loaded.", type = "message")
+  })
+
+  observeEvent(input$replace_data, {
+    rv$pf <- NULL
+    rv$tx <- NULL
+  })
+
+  pf       <- reactive(req(rv$pf))
   vseries  <- reactive(pf()$value_series())
   dret     <- reactive(pf()$returns()$return)
   pnl_tbl  <- reactive(pf()$pnl())
@@ -430,9 +464,22 @@ server <- function(input, output, session) {
   })
 
   # ---- Data ----
+  output$data_summary <- renderUI({
+    p <- pf()
+    tagList(
+      div(class = "mpt-label", "Portfolio"),
+      div(class = "mono", style = "font-size:16px;margin-bottom:8px;", p$name),
+      div(class = "mpt-label", "Lots"),
+      div(class = "mono", style = "font-size:16px;margin-bottom:8px;", p$n_lots),
+      div(class = "mpt-label", "Current value"),
+      div(class = "mono", style = "font-size:16px;",
+          paste0("$", formatC(p$value(), format = "f", digits = 2, big.mark = ",")))
+    )
+  })
+
   output$tx_table <- renderDT({
-    tx <- rv$tx
-    datatable(tx, rownames = FALSE, options = list(pageLength = 14, dom = "tp"))
+    req(rv$tx)
+    datatable(rv$tx, rownames = FALSE, options = list(pageLength = 14, dom = "tp"))
   })
 }
 
