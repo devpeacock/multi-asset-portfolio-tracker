@@ -27,3 +27,6 @@ Thumbs.db
 
 # Course reference materials (instructor-provided; not part of our deliverable)
 classes/
+
+# Local tooling (preview launch config)
+.claude/

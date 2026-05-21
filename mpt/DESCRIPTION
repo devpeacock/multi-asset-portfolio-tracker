@@ -27,5 +27,11 @@ LinkingTo:
     Rcpp
 LazyData: true
 Suggests: 
+    DT,
+    ggplot2,
+    plotly,
+    scales,
+    shiny,
+    shinydashboard,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3

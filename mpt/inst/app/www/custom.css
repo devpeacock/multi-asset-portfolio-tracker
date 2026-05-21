@@ -1,0 +1,183 @@
+/* =============================================================
+   mpt - Multi-Asset Portfolio Tracker
+   "Bloomberg terminal, modernized" - dark, high-contrast quant theme
+   ============================================================= */
+
+:root {
+  --bg-base:       #0A0B0D;
+  --bg-surface:    #121417;
+  --bg-elev:       #1A1D22;
+  --border:        #262A30;
+  --border-strong: #333942;
+
+  --text-primary:   #EAEDF0;
+  --text-secondary: #8B929E;
+  --text-dim:       #5A616B;
+
+  --amber: #FFB000;   /* signature accent */
+  --cyan:  #2DD4BF;   /* secondary accent */
+  --gain:  #16C784;
+  --loss:  #FF4D4D;
+
+  /* asset-class palette (mirror of class_colors in helpers.R) */
+  --eq: #38BDF8; --etf: #818CF8; --bond: #16C784;
+  --cash: #8B929E; --crypto: #C084FC; --commodity: #F7C948;
+
+  --mono: "JetBrains Mono","SFMono-Regular","SF Mono","Consolas","Liberation Mono",monospace;
+  --sans: "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --radius: 6px;
+}
+
+/* ---- base ------------------------------------------------- */
+body, .wrapper { background: var(--bg-base) !important; color: var(--text-primary);
+  font-family: var(--sans); }
+.content-wrapper, .right-side { background: var(--bg-base) !important; }
+.content { padding: 16px; }
+body { font-feature-settings: "tnum" 1, "cv01" 1; }
+a { color: var(--cyan); }
+a:hover { color: var(--amber); }
+hr { border-color: var(--border); }
+
+/* ---- header ----------------------------------------------- */
+.skin-black .main-header .logo {
+  background: var(--bg-base); color: var(--text-primary);
+  font-family: var(--mono); font-weight: 700; letter-spacing: .03em; font-size: 16px;
+  border-bottom: 1px solid var(--border); border-right: 1px solid var(--border);
+}
+.skin-black .main-header .logo:hover { background: var(--bg-surface); }
+.skin-black .main-header .logo .logo-dot { color: var(--amber); }
+.skin-black .main-header .navbar {
+  background: var(--bg-base); border-bottom: 1px solid var(--border);
+}
+.skin-black .main-header .sidebar-toggle { color: var(--text-secondary); }
+.skin-black .main-header .sidebar-toggle:hover { color: var(--amber); background: transparent; }
+
+/* ---- sidebar ---------------------------------------------- */
+.skin-black .main-sidebar, .skin-black .left-side {
+  background: var(--bg-surface); border-right: 1px solid var(--border);
+}
+.skin-black .sidebar a { color: var(--text-secondary); }
+.skin-black .sidebar-menu > li > a {
+  font-family: var(--sans); font-size: 13.5px; letter-spacing: .02em; padding: 12px 14px;
+  border-left: 3px solid transparent; transition: all .15s ease;
+}
+.skin-black .sidebar-menu > li:hover > a,
+.skin-black .sidebar-menu > li.active > a {
+  background: var(--bg-elev); color: var(--text-primary); border-left-color: var(--amber);
+}
+.skin-black .sidebar-menu > li.active > a { box-shadow: inset 0 0 28px rgba(255,176,0,.07); }
+.skin-black .sidebar-menu > li > a > .fa,
+.skin-black .sidebar-menu > li > a > .glyphicon { color: var(--amber); width: 20px; }
+.skin-black .sidebar-menu .header {
+  background: transparent; color: var(--text-dim); text-transform: uppercase;
+  letter-spacing: .1em; font-size: 10px;
+}
+
+/* ---- boxes / panels --------------------------------------- */
+.box {
+  background: var(--bg-surface); border: 1px solid var(--border);
+  border-top: 2px solid var(--amber); border-radius: var(--radius);
+  box-shadow: 0 1px 2px rgba(0,0,0,.5); margin-bottom: 16px;
+}
+.box.box-cyan { border-top-color: var(--cyan); }
+.box-header { border-bottom: 1px solid var(--border); padding: 11px 14px; }
+.box-header .box-title {
+  font-family: var(--sans); text-transform: uppercase; letter-spacing: .09em;
+  font-size: 12px; color: var(--text-secondary); font-weight: 600;
+}
+.box-body { color: var(--text-primary); padding: 14px; }
+
+/* ---- KPI value boxes -------------------------------------- */
+.mpt-kpi {
+  background: var(--bg-surface); border: 1px solid var(--border);
+  border-top: 2px solid var(--amber); border-radius: var(--radius);
+  padding: 14px 16px; margin-bottom: 16px; min-height: 96px;
+}
+.mpt-kpi .kpi-label {
+  text-transform: uppercase; letter-spacing: .09em; font-size: 11px; color: var(--text-secondary);
+}
+.mpt-kpi .kpi-value {
+  font-family: var(--mono); font-size: 25px; font-weight: 700;
+  color: var(--text-primary); margin-top: 6px; line-height: 1.1;
+}
+.mpt-kpi .kpi-delta { font-family: var(--mono); font-size: 13px; margin-top: 3px; color: var(--text-secondary); }
+
+/* ---- ticker strip ----------------------------------------- */
+.mpt-ticker {
+  display: flex; gap: 30px; flex-wrap: wrap; align-items: baseline;
+  background: var(--bg-surface); border: 1px solid var(--border);
+  border-left: 3px solid var(--amber); border-radius: var(--radius);
+  padding: 10px 18px; margin-bottom: 16px;
+}
+.mpt-ticker .tick-label {
+  font-family: var(--sans); text-transform: uppercase; letter-spacing: .09em;
+  font-size: 10px; color: var(--text-secondary); margin-right: 9px;
+}
+.mpt-ticker .tick-value { font-family: var(--mono); font-size: 15px; font-weight: 600; color: var(--text-primary); }
+
+/* ---- semantic helpers ------------------------------------- */
+.gain, .text-gain { color: var(--gain) !important; }
+.loss, .text-loss { color: var(--loss) !important; }
+.amber { color: var(--amber) !important; }
+.mono { font-family: var(--mono); }
+.mpt-label { text-transform: uppercase; letter-spacing: .09em; font-size: 11px; color: var(--text-secondary); }
+
+/* ---- inputs ----------------------------------------------- */
+.form-control, .selectize-input {
+  background: var(--bg-elev) !important; color: var(--text-primary) !important;
+  border: 1px solid var(--border) !important; border-radius: var(--radius) !important; box-shadow: none !important;
+}
+.form-control:focus, .selectize-input.focus {
+  border-color: var(--amber) !important; box-shadow: 0 0 0 2px rgba(255,176,0,.18) !important;
+}
+.selectize-dropdown { background: var(--bg-elev); color: var(--text-primary); border: 1px solid var(--border); }
+.selectize-dropdown .active { background: var(--bg-base); color: var(--amber); }
+label, .control-label { color: var(--text-secondary); font-weight: 600; font-size: 12px;
+  text-transform: uppercase; letter-spacing: .05em; }
+
+/* ---- buttons ---------------------------------------------- */
+.btn, .btn-default {
+  background: var(--bg-elev); color: var(--text-primary); border: 1px solid var(--border-strong);
+  border-radius: var(--radius); font-family: var(--sans); letter-spacing: .02em; transition: all .15s ease;
+}
+.btn:hover { border-color: var(--amber); color: var(--amber); }
+.btn-primary {
+  background: var(--amber); color: #15110a; border-color: var(--amber); font-weight: 700;
+}
+.btn-primary:hover { background: #ffc233; color: #15110a; border-color: #ffc233; }
+
+/* ---- sliders ---------------------------------------------- */
+.irs--shiny .irs-bar { background: var(--amber); border-color: var(--amber); }
+.irs--shiny .irs-handle > i:first-child { background: var(--amber); }
+.irs--shiny .irs-line { background: var(--bg-elev); border: 1px solid var(--border); }
+.irs--shiny .irs-from, .irs--shiny .irs-to, .irs--shiny .irs-single {
+  background: var(--amber); color: #15110a; font-family: var(--mono);
+}
+.irs--shiny .irs-min, .irs--shiny .irs-max, .irs--shiny .irs-grid-text { color: var(--text-dim); }
+
+/* ---- DT tables -------------------------------------------- */
+.dataTables_wrapper { color: var(--text-secondary); font-family: var(--mono); font-size: 13px; }
+table.dataTable { color: var(--text-primary) !important; border-color: var(--border) !important; }
+table.dataTable thead th {
+  color: var(--text-secondary) !important; text-transform: uppercase; letter-spacing: .06em;
+  font-family: var(--sans); font-size: 11px; border-bottom: 1px solid var(--border) !important;
+}
+table.dataTable tbody td { border-top: 1px solid var(--border) !important; }
+table.dataTable.row-border tbody tr:hover, table.dataTable tbody tr:hover { background: var(--bg-elev) !important; }
+.dataTables_wrapper .dataTables_info, .dataTables_wrapper .dataTables_filter input { color: var(--text-secondary); }
+.dataTables_wrapper .dataTables_filter input { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 4px; }
+.dataTables_wrapper .dataTables_paginate .paginate_button { color: var(--text-secondary) !important; border: 0 !important; }
+.dataTables_wrapper .dataTables_paginate .paginate_button.current {
+  background: var(--amber) !important; color: #15110a !important; border-radius: 4px;
+}
+
+/* ---- scrollbars ------------------------------------------- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg-base); }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+/* ---- notifications / misc --------------------------------- */
+.shiny-notification { background: var(--bg-elev); color: var(--text-primary);
+  border: 1px solid var(--border); border-left: 3px solid var(--amber); border-radius: var(--radius); }
+.shiny-output-error { color: var(--loss); font-family: var(--mono); }
