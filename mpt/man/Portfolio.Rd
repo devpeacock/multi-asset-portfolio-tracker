@@ -48,6 +48,7 @@ p$pnl()
 \item \href{#method-Portfolio-positions}{\code{Portfolio$positions()}}
 \item \href{#method-Portfolio-value}{\code{Portfolio$value()}}
 \item \href{#method-Portfolio-value_series}{\code{Portfolio$value_series()}}
+\item \href{#method-Portfolio-returns}{\code{Portfolio$returns()}}
 \item \href{#method-Portfolio-weights}{\code{Portfolio$weights()}}
 \item \href{#method-Portfolio-allocation}{\code{Portfolio$allocation()}}
 \item \href{#method-Portfolio-pnl}{\code{Portfolio$pnl()}}
@@ -132,6 +133,30 @@ Daily portfolio value over its active window.
 
 \subsection{Returns}{
 A tibble with columns \code{date} and \code{value}.
+}
+}
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-Portfolio-returns"></a>}}
+\if{latex}{\out{\hypertarget{method-Portfolio-returns}{}}}
+\subsection{Method \code{returns()}}{
+Daily time-weighted return series, adjusted for the cash
+flows from buys and sells so it measures investment performance rather
+than capital added or withdrawn. On each date the net flow (buys minus
+sells, priced at the trade-day close) is removed before comparing to the
+previous day's value.
+\subsection{Usage}{
+\if{html}{\out{<div class="r">}}\preformatted{Portfolio$returns(method = c("simple", "log"))}\if{html}{\out{</div>}}
+}
+
+\subsection{Arguments}{
+\if{html}{\out{<div class="arguments">}}
+\describe{
+\item{\code{method}}{\code{"simple"} or \code{"log"}.}
+}
+\if{html}{\out{</div>}}
+}
+\subsection{Returns}{
+A tibble with columns \code{date} and \code{return}.
 }
 }
 \if{html}{\out{<hr>}}

@@ -122,6 +122,44 @@ Portfolio <- R6::R6Class(
       tibble::tibble(date = vs$date, value = vs$lot_value)
     },
 
+    #' @description Daily time-weighted return series, adjusted for the cash
+    #'   flows from buys and sells so it measures investment performance rather
+    #'   than capital added or withdrawn. On each date the net flow (buys minus
+    #'   sells, priced at the trade-day close) is removed before comparing to the
+    #'   previous day's value.
+    #' @param method `"simple"` or `"log"`.
+    #' @return A tibble with columns `date` and `return`.
+    returns = function(method = c("simple", "log")) {
+      method <- match.arg(method)
+      vs <- self$value_series()
+      if (nrow(vs) < 2L) {
+        return(tibble::tibble(date = as.Date(character()), return = numeric()))
+      }
+      lots <- private$.lots
+      lots$buy_amount <- lots$quantity * lots$buy_price
+      buys <- stats::aggregate(buy_amount ~ buy_date, data = lots, FUN = sum)
+      inflow <- buys$buy_amount[match(vs$date, buys$buy_date)]
+      inflow[is.na(inflow)] <- 0
+
+      outflow <- rep(0, nrow(vs))
+      closed <- lots[!is.na(lots$sell_date), , drop = FALSE]
+      if (nrow(closed) > 0L) {
+        closed$sell_amount <- closed$quantity * closed$sell_price
+        sells <- stats::aggregate(sell_amount ~ sell_date, data = closed, FUN = sum)
+        matched <- sells$sell_amount[match(vs$date, sells$sell_date)]
+        matched[is.na(matched)] <- 0
+        outflow <- matched
+      }
+
+      flow <- inflow - outflow
+      n <- nrow(vs)
+      r <- (vs$value[-1] - flow[-1]) / vs$value[-n] - 1
+      if (method == "log") {
+        r <- log(1 + r)
+      }
+      tibble::tibble(date = vs$date[-1], return = r)
+    },
+
     #' @description Value-based portfolio weights per ticker on a date.
     #' @param on_date Date or date string; defaults to the latest price date.
     #' @return A tibble with columns `ticker` and `weight`.
