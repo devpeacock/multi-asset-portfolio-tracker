@@ -57,7 +57,9 @@ Portfolio <- R6::R6Class(
     #' @field n_lots Number of lots (read-only).
     n_lots  = function() nrow(private$.lots),
     #' @field lots The validated lot table (read-only).
-    lots    = function() private$.lots
+    lots    = function() private$.lots,
+    #' @field prices The aligned daily price history (read-only).
+    prices  = function() private$.prices
   ),
 
   public = list(

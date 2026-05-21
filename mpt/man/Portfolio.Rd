@@ -38,6 +38,8 @@ p$pnl()
 \item{\code{n_lots}}{Number of lots (read-only).}
 
 \item{\code{lots}}{The validated lot table (read-only).}
+
+\item{\code{prices}}{The aligned daily price history (read-only).}
 }
 \if{html}{\out{</div>}}
 }

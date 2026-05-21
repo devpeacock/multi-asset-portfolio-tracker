@@ -19,9 +19,12 @@ Depends:
     R (>= 3.5)
 Imports:
     quadprog,
+    Rcpp,
     stats,
     tibble,
     utils
+LinkingTo:
+    Rcpp
 LazyData: true
 Suggests: 
     testthat (>= 3.0.0)
