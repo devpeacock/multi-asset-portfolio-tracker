@@ -554,9 +554,12 @@ Toolchain prerequisite: **Rtools** (Windows) for Rcpp — verified in Phase 0 vi
 - **Position model → transaction list (lots)** *(2026-05-21, per user)*: Portfolio is built from broker-style lots (ticker, quantity, buy date/price, optional sell date/price); positions, valuation and P&L are computed over each lot's entry→exit window. Transaction-level P&L promoted from stretch to core.
 - **Sample data → real, bundled**: `sample_prices` (12 recognizable assets, 2020-2025, real Yahoo data), `sample_assets`, and `sample_transactions` (simulated broker lots, 2024-2025). Added asset class **`commodity`** for gold/silver.
 - Environment → R 4.5.2; **Rtools 4.5 installed & verified** (Rcpp compiles); `devtools::check()` Status: OK with bundled data.
+- **Dashboard → shinydashboard + ggplot2/plotly**, themed as a dark "modernised Bloomberg terminal" via custom CSS (amber/cyan accents, monospace data, gain/loss palette, panel header bars, KPI value boxes, ticker strip). Full tab names in the nav.
+- **Build status (feature-complete):** Phases 0–7 done — all 6 techniques implemented; package passes `devtools::check()` (0/0/0) with 100 tests across 9 commits. `DataProvider` (live fetch) and the `Asset` class were deferred as optional (the demo runs fully offline on bundled data).
 
-**Still open (decide before/at the relevant phase):**
-- Charting: `ggplot2` only vs. add `plotly` for interactivity in the app. Default: ggplot2, add plotly only if cheap. — *Phase 7*
+**Still open / remaining (all optional — the project is feature-complete):**
+- `DataProvider` (live price fetch + cache) and an `Asset` class — deferred; not required (the demo works offline on bundled data).
+- README and presentation/defense preparation (§17).
 - Whitepaper language: currently **English**; switch to Polish if preferred for your own reference.
 
 ---
