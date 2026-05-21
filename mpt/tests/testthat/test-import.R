@@ -12,7 +12,7 @@ test_that("import_transactions reads the bundled sample file", {
   tx <- import_transactions(path)
 
   expect_s3_class(tx, "tbl_df")
-  expect_equal(nrow(tx), 14L)
+  expect_equal(nrow(tx), nrow(sample_transactions))
   expect_named(
     tx,
     c("ticker", "asset_class", "quantity", "buy_date",
@@ -23,10 +23,10 @@ test_that("import_transactions reads the bundled sample file", {
   expect_true(all(tx$quantity > 0))
   expect_true(all(tx$buy_price > 0))
 
-  # A lot is open iff both sell fields are NA; 9 of the 14 lots are open.
+  # A lot is open iff both sell fields are NA.
   open_lot <- is.na(tx$sell_date)
   expect_equal(open_lot, is.na(tx$sell_price))
-  expect_equal(sum(open_lot), 9L)
+  expect_equal(sum(open_lot), sum(is.na(sample_transactions$sell_date)))
 })
 
 test_that("a missing file is rejected", {

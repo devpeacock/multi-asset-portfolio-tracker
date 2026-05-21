@@ -5,7 +5,7 @@
 \alias{sample_prices}
 \title{Sample multi-asset daily prices}
 \format{
-A tidy \code{tibble} with 18,027 rows and 3 columns:
+A tidy \code{tibble} with 44,983 rows and 3 columns:
 \describe{
 \item{date}{Trading date (\code{Date}).}
 \item{ticker}{Yahoo Finance ticker symbol (\code{character}).}
@@ -19,11 +19,12 @@ Yahoo Finance, retrieved with the \pkg{quantmod} package.
 sample_prices
 }
 \description{
-Real historical daily adjusted-close prices for a 12-asset demonstration
-basket, fetched once from Yahoo Finance and bundled so the package and its
-dashboard work offline and reproducibly. Series are aligned to a common
-US-equity trading calendar; assets that started trading later (for example
-Solana, from 2020-04) carry a shorter history. See \link{sample_assets} for the
+Real historical daily adjusted-close prices for a 30-asset demonstration
+universe (large-cap US equities across sectors, gold and silver, and three
+cryptocurrencies), fetched once from Yahoo Finance and bundled so the package
+and its dashboard work offline and reproducibly. Series are aligned to a
+common US-equity trading calendar; assets that listed later (for example
+Palantir, from 2020-09) carry a shorter history. See \link{sample_assets} for the
 accompanying metadata and \code{data-raw/sample_data.R} for how it was built.
 }
 \keyword{datasets}

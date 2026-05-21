@@ -10,8 +10,9 @@ test_that("quality score and components are in range", {
 })
 
 test_that("a single-holding portfolio has zero diversification", {
-  tx1 <- sample_transactions[sample_transactions$ticker == "MSFT" &
-                               is.na(sample_transactions$sell_date), ]
+  tx1 <- sample_transactions[1, ]
+  tx1$sell_date <- as.Date(NA)
+  tx1$sell_price <- NA_real_
   p1 <- Portfolio$new(tx1, sample_prices)
   qs1 <- portfolio_quality_score(p1)
   expect_equal(qs1$components[["diversification"]], 0)

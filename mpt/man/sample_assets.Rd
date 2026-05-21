@@ -5,7 +5,7 @@
 \alias{sample_assets}
 \title{Sample asset metadata}
 \format{
-A \code{tibble} with 12 rows and 3 columns:
+A \code{tibble} with 30 rows and 3 columns:
 \describe{
 \item{ticker}{Yahoo Finance ticker symbol (\code{character}).}
 \item{name}{Human-readable asset name (\code{character}).}
@@ -16,7 +16,7 @@ A \code{tibble} with 12 rows and 3 columns:
 sample_assets
 }
 \description{
-Descriptive metadata for the 12 assets in \link{sample_prices}: a human-readable
+Descriptive metadata for the 30 assets in \link{sample_prices}: a human-readable
 name and the asset class used throughout the package (one of the values
 returned by \link{supported_asset_classes}).
 }

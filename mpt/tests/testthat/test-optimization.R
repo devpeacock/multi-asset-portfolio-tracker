@@ -1,7 +1,7 @@
 test_that("prices_to_returns_matrix builds an aligned, complete matrix", {
   r <- prices_to_returns_matrix(sample_prices)
   expect_true(is.matrix(r))
-  expect_equal(ncol(r), 12L)
+  expect_equal(ncol(r), length(unique(sample_prices$ticker)))
   expect_setequal(colnames(r), unique(sample_prices$ticker))
   expect_false(anyNA(r))
 })

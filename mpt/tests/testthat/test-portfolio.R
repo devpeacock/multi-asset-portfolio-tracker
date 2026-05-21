@@ -1,40 +1,38 @@
 test_that("Portfolio builds from the sample data and reports basic structure", {
   p <- Portfolio$new(sample_transactions, sample_prices, name = "Demo")
   expect_s3_class(p, "Portfolio")
-  expect_equal(p$n_lots, 14L)
-  expect_equal(length(p$tickers), 12L)
+  expect_equal(p$n_lots, nrow(sample_transactions))
+  expect_equal(length(p$tickers), length(unique(sample_transactions$ticker)))
 })
 
-test_that("positions reflect only open lots on a date", {
+test_that("positions reflect only open lots and respect the concurrency cap", {
   p <- Portfolio$new(sample_transactions, sample_prices)
 
-  pos <- p$positions()
-  expect_setequal(
-    pos$ticker,
-    c("AMZN", "BTC-USD", "GOOGL", "JNJ", "MSFT", "NVDA", "SLV", "XOM")
-  )
-  # BTC-USD has two open lots (0.3 + 0.2) that aggregate to 0.5.
-  expect_equal(pos$quantity[pos$ticker == "BTC-USD"], 0.5)
+  # Before the first purchase nothing is held.
+  expect_equal(nrow(p$positions(min(sample_transactions$buy_date) - 1)), 0L)
 
-  # Before the first purchase, nothing is held.
-  expect_equal(nrow(p$positions("2023-01-01")), 0L)
+  # At the end, positions are exactly the still-open lots' tickers.
+  open_now <- unique(sample_transactions$ticker[is.na(sample_transactions$sell_date)])
+  expect_setequal(p$positions()$ticker, open_now)
+  expect_true(all(p$positions()$quantity > 0))
+
+  # The example never holds more than 12 distinct tickers at once.
+  dts <- sort(unique(sample_prices$date))
+  dts <- dts[dts >= min(sample_transactions$buy_date)]
+  max_concurrent <- max(vapply(dts, function(d) nrow(p$positions(d)), integer(1)))
+  expect_lte(max_concurrent, 12L)
 })
 
-test_that("value_series spans from the first buy to the last price date", {
+test_that("value_series spans the active window and ends at the current value", {
   p <- Portfolio$new(sample_transactions, sample_prices)
   vs <- p$value_series()
 
   expect_named(vs, c("date", "value"))
-  expect_equal(min(vs$date), as.Date("2024-01-03"))
-  expect_equal(max(vs$date), as.Date("2025-12-31"))
+  expect_equal(min(vs$date), min(sample_transactions$buy_date))
+  expect_equal(max(vs$date), max(sample_prices$date))
   expect_true(all(vs$value > 0))
-
-  # The first day holds only the two lots bought on 2024-01-03 (AAPL 60, MSFT 25),
-  # valued at that day's adjusted close.
-  on <- as.Date("2024-01-03")
-  ap <- sample_prices$adjusted[sample_prices$ticker == "AAPL" & sample_prices$date == on]
-  mp <- sample_prices$adjusted[sample_prices$ticker == "MSFT" & sample_prices$date == on]
-  expect_equal(vs$value[vs$date == on], 60 * ap + 25 * mp)
+  # The last point of the value series equals the current portfolio value.
+  expect_equal(vs$value[which.max(vs$date)], p$value())
 })
 
 test_that("weights and allocation sum to one", {
@@ -44,29 +42,25 @@ test_that("weights and allocation sum to one", {
 
   alloc <- p$allocation("class")
   expect_equal(sum(alloc$weight), 1)
-  expect_setequal(alloc$asset_class, c("equity", "commodity", "crypto"))
+  expect_true(all(alloc$asset_class %in% supported_asset_classes()))
 })
 
-test_that("pnl matches independently computed values", {
+test_that("pnl matches an independently computed realised P&L", {
   p <- Portfolio$new(sample_transactions, sample_prices)
   pn <- p$pnl()
 
   expect_named(pn, c("ticker", "realized", "unrealized", "total"))
-  # Total realised P&L of all closed lots.
-  expect_equal(round(sum(pn$realized), 0), 19762)
-  # A known closed lot: NVDA 200 bought at 90.31, sold at 149.38.
-  expect_equal(
-    round(pn$realized[pn$ticker == "NVDA"], 2),
-    round(200 * (149.38 - 90.31), 2)
-  )
+  expect_equal(pn$total, pn$realized + pn$unrealized)
+
+  closed <- sample_transactions[!is.na(sample_transactions$sell_date), ]
+  expected_realized <- sum((closed$sell_price - closed$buy_price) * closed$quantity)
+  expect_equal(sum(pn$realized), expected_realized)
 })
 
 test_that("construction rejects prices that do not cover the lots", {
-  prices_missing <- sample_prices[sample_prices$ticker != "NVDA", ]
-  expect_error(
-    Portfolio$new(sample_transactions, prices_missing),
-    "No price history"
-  )
+  missing_ticker <- sample_transactions$ticker[1]
+  prices_missing <- sample_prices[sample_prices$ticker != missing_ticker, ]
+  expect_error(Portfolio$new(sample_transactions, prices_missing), "No price history")
 })
 
 test_that("print and summary work", {
@@ -74,5 +68,5 @@ test_that("print and summary work", {
   expect_output(print(p), "Portfolio")
   s <- summary(p)
   expect_equal(s$name, "Demo")
-  expect_equal(round(s$realized_pnl, 0), 19762)
+  expect_equal(s$realized_pnl + s$unrealized_pnl, s$total_pnl)
 })

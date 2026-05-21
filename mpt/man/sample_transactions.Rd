@@ -5,7 +5,7 @@
 \alias{sample_transactions}
 \title{Sample transaction list (broker-style lots)}
 \format{
-A \code{tibble} with 14 rows and 7 columns:
+A \code{tibble} with 100 rows and 7 columns:
 \describe{
 \item{ticker}{Asset ticker symbol (\code{character}).}
 \item{asset_class}{Asset class; one of \link{supported_asset_classes} (\code{character}).}
@@ -26,8 +26,9 @@ is one position (lot): bought on \code{buy_date} at \code{buy_price} and, if clo
 sold on \code{sell_date} at \code{sell_price}. Empty (\code{NA}) sell fields mark a position
 still open at the end of the sample. Prices are real historical adjusted
 closes, so realised profit and loss is consistent with the price history. The
-lots span 2024-2026 and deliberately change the portfolio's composition and
-exposure over time. See \code{data-raw/sample_transactions.R} for how it was built;
-an equivalent CSV ships in \code{inst/extdata/sample_transactions.csv}.
+lots are a simulated rotating history over 2024-2025 that cycles through the
+30-asset universe (holding at most 12 names at once) rather than churning a
+few. See \code{data-raw/sample_transactions.R} for how it was built; an equivalent
+CSV ships in \code{inst/extdata/sample_transactions.csv}.
 }
 \keyword{datasets}
