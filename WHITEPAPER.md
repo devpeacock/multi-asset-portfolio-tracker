@@ -81,7 +81,7 @@ Projects presented in the **first week** are graded +0.5. **Action:** target the
 ### 3.1 In scope (MVP — must ship)
 - Asset classes: **equities, ETFs, bonds (as priced instruments/ETFs), cash, crypto**.
 - Data: hybrid price source (live API → disk cache → bundled sample), CSV holdings import with validation.
-- Domain model: `Asset`, `Portfolio` (R6), with allocation, valuation over time, and returns.
+- Domain model: `Asset`, `Portfolio` (R6) built from a **transaction list (lots with entry/exit dates)** — positions over time, allocation, valuation, returns, and realized/unrealized P&L.
 - Analytics: returns (simple/log), annualization, Sharpe, Sortino, volatility, max drawdown, beta, VaR/CVaR.
 - Optimization: efficient frontier, min-variance and max-Sharpe (tangency) portfolios, long-only constraint.
 - Monte Carlo: multi-asset simulation in Rcpp with VaR/CVaR and a fan chart.
@@ -91,7 +91,7 @@ Projects presented in the **first week** are graded +0.5. **Action:** target the
 ### 3.2 Stretch (only if ahead of schedule)
 - Multi-currency normalization via FX rates.
 - Benchmark comparison (e.g., vs. SPY/60-40) and alpha.
-- Transaction-level cost basis & realized/unrealized P&L.
+- Money-weighted return (IRR) alongside the core time-weighted return.
 - Rolling-window risk metrics with `slider`/manual windows.
 - Bootstrap confidence intervals for metrics (also in Rcpp — ties to lesson 10b).
 
@@ -210,21 +210,27 @@ DataProvider <- R6::R6Class("DataProvider",
 **Cache design.** One RDS per `(ticker, source)` storing the full history fetched so far; range requests slice locally. Cache key = sanitized ticker; freshness via file mtime vs `cache_ttl`. This keeps repeated dashboard interactions instant and makes demos network-independent.
 
 ### 6.3 Bundled sample data
-`data/sample_prices.rda` — ~5 years of daily adjusted prices for a diversified basket spanning every supported class (e.g., a few equities, an equity ETF, a bond ETF, a cash/T-bill proxy, BTC/ETH). Generated once by a `data-raw/` script (kept out of the build). Guarantees a reproducible, offline demo and a default state for the dashboard.
+Three bundled datasets, built once by `data-raw/` scripts (kept out of the build) for a reproducible, offline demo:
+- **`sample_prices`** — *real* daily adjusted-close prices (Yahoo Finance via `quantmod`) for a recognizable 12-asset basket: 8 equities (incl. NVDA, MSFT, GOOGL), gold & silver (GLD, SLV), and BTC & SOL. 2020-01-02 → 2025-12-31, aligned to a common US-equity trading calendar (assets that started later, e.g. SOL from 2020-04, carry shorter history).
+- **`sample_assets`** — per-ticker metadata (name, asset class).
+- **`sample_transactions`** — a simulated broker-style transaction list (lots) over 2024-2025, priced from the real history; ships also as `inst/extdata/sample_transactions.csv` (the import example).
 
-### 6.4 Holdings import & validation (defensive-programming showcase)
+### 6.4 Transaction import & validation (defensive-programming showcase)
 ```r
-import_holdings(path, date_format = "%Y-%m-%d")
-#  -> validated tibble: ticker, asset_class, quantity, (optional) buy_date, buy_price, currency
+import_transactions(path, date_format = "%Y-%m-%d")
+#  -> validated tibble of lots:
+#     ticker, asset_class (optional), quantity, buy_date, buy_price,
+#     sell_date (optional), sell_price (optional)
 ```
 Validation pipeline (each step a clear `stop()` with an actionable message):
 1. File exists & readable; non-empty.
-2. Required columns present (`ticker`, `asset_class`, `quantity`).
-3. Types coercible: `quantity` numeric & > 0; `asset_class` ∈ allowed set; dates parseable.
-4. No duplicate tickers (or aggregate with a `message()`).
-5. Warn (don't fail) on unknown tickers; they are flagged for the user.
+2. Required columns present (`ticker`, `quantity`, `buy_date`, `buy_price`).
+3. Types coercible: `quantity` and prices numeric & > 0; dates parseable.
+4. A lot is open iff both `sell_date` and `sell_price` are empty; otherwise both are required and `sell_date >= buy_date`.
+5. `asset_class` (if present) ∈ allowed set; otherwise defaulted with a `warning()`.
+6. Warn (don't fail) on unknown tickers; they are flagged for the user.
 
-This single function exercises type checks, set membership, `stop`/`warning`/`message`, and `tryCatch` around parsing — the full lesson-06 toolkit.
+This single function exercises type checks, set membership, cross-field rules, `stop`/`warning`/`message`, and `tryCatch` around parsing — the full lesson-06 toolkit.
 
 ---
 
@@ -261,41 +267,42 @@ Asset <- R6::R6Class("Asset",
 ```
 
 ### 7.3 `Portfolio` (R6) — the central object
-Holds a set of `Asset`s with quantities, and exposes valuation, allocation, returns, and the analytics entry points. Methods return `invisible(self)` where they mutate, enabling **method chaining** (lesson 04).
+Built from a **transaction list (lots)**. Each lot is a position with an entry (buy date/price) and an optional exit (sell date/price); the *position* held in a ticker on a date is the sum of its lots open on that date. This is what makes `mpt` a real tracker — composition and exposure change as lots open and close.
 
 ```r
 Portfolio <- R6::R6Class("Portfolio",
   private = list(
-    .holdings = list(),     # named list: ticker -> list(asset = Asset, quantity = num)
+    .lots   = NULL,    # tibble of lots: ticker, asset_class, quantity, buy_date, buy_price, sell_date, sell_price
+    .prices = NULL,    # long price history (date, ticker, adjusted) covering the lots
     .base_ccy = "USD"
   ),
   active = list(
-    tickers   = function() names(private$.holdings),
-    n_assets  = function() length(private$.holdings)
+    tickers = function() unique(private$.lots$ticker),
+    n_lots  = function() nrow(private$.lots)
   ),
   public = list(
     name = NULL,
-    initialize = function(name = "My Portfolio", base_currency = "USD") { ... },
+    initialize = function(transactions, prices, name = "My Portfolio") {
+      # validate lots (see import_transactions) and that prices cover the tickers
+    },
 
-    add_holding    = function(asset, quantity) { ...; invisible(self) },  # chainable
-    remove_holding = function(ticker)          { ...; invisible(self) },
-
-    weights      = function(on_date = NULL) { ... },   # current value-based weights
-    value        = function(on_date = NULL) { ... },   # scalar total value
-    value_series = function() { ... },                 # tibble(date, value) — vectorized
-    returns      = function(method = "simple", freq = "daily") { ... },  # portfolio returns
-    allocation   = function(by = c("asset","class","currency")) { ... }, # tibble for charts
-
-    summary  = function() { ... }                      # returns a structured list
+    positions    = function(on_date = NULL) { ... },   # qty held per ticker on a date (open lots)
+    value        = function(on_date = NULL) { ... },   # scalar total value on a date
+    value_series = function() { ... },                 # tibble(date, value) over the holding window
+    weights      = function(on_date = NULL) { ... },   # value-based weights on a date
+    allocation   = function(by = c("asset", "class")) { ... },
+    returns      = function(method = "simple") { ... }, # time-weighted portfolio returns
+    pnl          = function() { ... },                  # realized + unrealized P&L per lot/ticker
+    summary      = function() { ... }
   )
 )
 # S3 over the R6 object:
-# print.Portfolio()   -> name, #assets, total value, top holdings
-# summary.Portfolio() -> key metrics table (return, vol, Sharpe, drawdown)
+# print.Portfolio()   -> name, #lots, current value, top positions
+# summary.Portfolio() -> key metrics (return, vol, Sharpe, drawdown, P&L)
 # plot.Portfolio()    -> allocation + value-over-time
 ```
 
-**Valuation & weights (vectorized).** Align all asset price series on a common date index (join), multiply by quantities, sum across assets per date → `value_series`. Weights at a date = `quantity_i * price_i / total_value`. No per-row loops; all matrix/`dplyr` vectorized ops.
+**Positions, valuation & P&L (vectorized).** A lot contributes its `quantity` on dates where `buy_date <= date` and (`sell_date` is NA or `date < sell_date`). Position per ticker = sum of contributing lots; value = Σ position·price (join lots↔prices on date×ticker). Realized P&L = Σ over closed lots of `quantity·(sell_price − buy_price)`; unrealized = Σ over open lots of `quantity·(price_latest − buy_price)`. All set-based `dplyr` joins — no per-row loops.
 
 ### 7.4 Why R6 here (defense note)
 A portfolio is naturally **stateful and mutable** (you add/remove holdings and re-query). R6's reference semantics avoid copying large price tables on every change, and method chaining gives a clean fluent API (`pf$add_holding(a, 10)$add_holding(b, 5)`). S3 on top gives users the familiar `print(pf)` / `summary(pf)` experience.
@@ -544,10 +551,11 @@ Toolchain prerequisite: **Rtools** (Windows) for Rcpp — verified in Phase 0 vi
 - Engineering polish → **minimal** (focused tests, README; no pkgdown/CI/vignettes).
 - Package name → **`mpt`**.
 - Live price provider → **`quantmod`** (Yahoo via `getSymbols`); not `tidyquant`, to avoid bundling `PerformanceAnalytics` (we implement our own metrics).
-- Environment (Phase 0, 2026-05-21) → R 4.5.2 OK; all CRAN deps installed; package skeleton passes raw `R CMD check` (Status: OK). **Rtools NOT installed.**
+- **Position model → transaction list (lots)** *(2026-05-21, per user)*: Portfolio is built from broker-style lots (ticker, quantity, buy date/price, optional sell date/price); positions, valuation and P&L are computed over each lot's entry→exit window. Transaction-level P&L promoted from stretch to core.
+- **Sample data → real, bundled**: `sample_prices` (12 recognizable assets, 2020-2025, real Yahoo data), `sample_assets`, and `sample_transactions` (simulated broker lots, 2024-2025). Added asset class **`commodity`** for gold/silver.
+- Environment → R 4.5.2; **Rtools 4.5 installed & verified** (Rcpp compiles); `devtools::check()` Status: OK with bundled data.
 
 **Still open (decide before/at the relevant phase):**
-- **Rtools 4.5** install method — manual CRAN installer vs. `winget`; required before Phase 5 (Rcpp) and to unblock `devtools::check()`. — *before Phase 5*
 - Charting: `ggplot2` only vs. add `plotly` for interactivity in the app. Default: ggplot2, add plotly only if cheap. — *Phase 7*
 - Whitepaper language: currently **English**; switch to Polish if preferred for your own reference.
 

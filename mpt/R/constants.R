@@ -11,5 +11,5 @@
 #' @examples
 #' supported_asset_classes()
 supported_asset_classes <- function() {
-  c("equity", "etf", "bond", "cash", "crypto")
+  c("equity", "etf", "bond", "cash", "crypto", "commodity")
 }
