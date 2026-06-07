@@ -1,13 +1,8 @@
-# Build a sample broker-style transaction list (one row per lot/position) used
-# as the bundled `sample_transactions` dataset and as inst/extdata/sample_transactions.csv.
-#
-# Rather than hand-crafting a few lots, we SIMULATE a rotating trading history
-# over 2024-2025: at recurring event dates we close some positions and open new
-# ones, always drawing new buys from names not currently held (so the portfolio
-# rotates through the ~30-asset universe instead of churning a few). At most 12
-# distinct tickers are held at once. Buy/sell prices are real historical closes
-# from `sample_prices`, so realised/unrealised P&L is consistent with the data.
-# Reproducible via set.seed(). Run after data-raw/sample_data.R.
+# Simulate a rotating broker-style transaction list over 2024-2025. At
+# recurring event dates close some open positions and open new ones, drawing
+# buys from names not currently held. At most 12 concurrent tickers; buy/sell
+# prices come from the real `sample_prices`. Reproducible via set.seed().
+# Run after data-raw/sample_data.R.
 
 library(dplyr)
 library(tibble)

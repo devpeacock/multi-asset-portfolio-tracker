@@ -1,12 +1,10 @@
 #' Sample multi-asset daily prices
 #'
-#' Real historical daily adjusted-close prices for a 30-asset demonstration
-#' universe (large-cap US equities across sectors, gold and silver, and three
-#' cryptocurrencies), fetched once from Yahoo Finance and bundled so the package
-#' and its dashboard work offline and reproducibly. Series are aligned to a
-#' common US-equity trading calendar; assets that listed later (for example
-#' Palantir, from 2020-09) carry a shorter history. See [sample_assets] for the
-#' accompanying metadata and `data-raw/sample_data.R` for how it was built.
+#' Real daily adjusted-close prices from Yahoo Finance for a 30-asset universe
+#' (large-cap US equities, gold, silver, three cryptocurrencies). Bundled so
+#' the package works offline. Aligned to the US-equity trading calendar;
+#' assets that listed later (e.g. Palantir from 2020-09) have shorter history.
+#' See [sample_assets] for metadata and `data-raw/sample_data.R` for the build.
 #'
 #' @format A tidy `tibble` with 44,983 rows and 3 columns:
 #' \describe{
@@ -33,16 +31,13 @@
 
 #' Sample transaction list (broker-style lots)
 #'
-#' A simulated broker-style transaction history for the assets in
-#' [sample_prices], used to demonstrate and test the portfolio tracker. Each row
-#' is one position (lot): bought on `buy_date` at `buy_price` and, if closed,
-#' sold on `sell_date` at `sell_price`. Empty (`NA`) sell fields mark a position
-#' still open at the end of the sample. Prices are real historical adjusted
-#' closes, so realised profit and loss is consistent with the price history. The
-#' lots are a simulated rotating history over 2024-2025 that cycles through the
-#' 30-asset universe (holding at most 12 names at once) rather than churning a
-#' few. See `data-raw/sample_transactions.R` for how it was built; an equivalent
-#' CSV ships in `inst/extdata/sample_transactions.csv`.
+#' A simulated broker-style transaction history over 2024-2025 for the assets
+#' in [sample_prices]. Each row is a lot: bought on `buy_date` at `buy_price`
+#' and, if closed, sold on `sell_date` at `sell_price` (`NA` sell fields mean
+#' the position is still open). Buy/sell prices come from the real `sample_prices`
+#' history. The lots rotate through the 30-asset universe (at most 12 concurrent
+#' tickers). See `data-raw/sample_transactions.R` for the build script;
+#' `inst/extdata/sample_transactions.csv` ships the same data as CSV.
 #'
 #' @format A `tibble` with 100 rows and 7 columns:
 #' \describe{

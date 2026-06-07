@@ -20,15 +20,12 @@ A \code{tibble} with 100 rows and 7 columns:
 sample_transactions
 }
 \description{
-A simulated broker-style transaction history for the assets in
-\link{sample_prices}, used to demonstrate and test the portfolio tracker. Each row
-is one position (lot): bought on \code{buy_date} at \code{buy_price} and, if closed,
-sold on \code{sell_date} at \code{sell_price}. Empty (\code{NA}) sell fields mark a position
-still open at the end of the sample. Prices are real historical adjusted
-closes, so realised profit and loss is consistent with the price history. The
-lots are a simulated rotating history over 2024-2025 that cycles through the
-30-asset universe (holding at most 12 names at once) rather than churning a
-few. See \code{data-raw/sample_transactions.R} for how it was built; an equivalent
-CSV ships in \code{inst/extdata/sample_transactions.csv}.
+A simulated broker-style transaction history over 2024-2025 for the assets
+in \link{sample_prices}. Each row is a lot: bought on \code{buy_date} at \code{buy_price}
+and, if closed, sold on \code{sell_date} at \code{sell_price} (\code{NA} sell fields mean
+the position is still open). Buy/sell prices come from the real \code{sample_prices}
+history. The lots rotate through the 30-asset universe (at most 12 concurrent
+tickers). See \code{data-raw/sample_transactions.R} for the build script;
+\code{inst/extdata/sample_transactions.csv} ships the same data as CSV.
 }
 \keyword{datasets}

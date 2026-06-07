@@ -1,6 +1,5 @@
-# Internal validators for the typed objects a Portfolio is built from. Unlike
-# import_transactions() (which parses and validates raw CSV text), these operate
-# on already-parsed objects and fail early with actionable messages.
+# Validators for already-parsed objects passed to Portfolio$new().
+# CSV-level parsing checks live in import_transactions().
 
 #' Validate a typed lot table
 #' @noRd

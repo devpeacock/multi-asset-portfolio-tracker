@@ -1,7 +1,7 @@
-# Mean-variance (Markowitz) portfolio optimisation. The frontier and optimiser
-# work on a returns matrix (rows = periods, columns = assets) so they are pure
-# and testable; prices_to_returns_matrix() builds that matrix from a long price
-# table. Quadratic programs are solved with quadprog::solve.QP.
+# Mean-variance (Markowitz) portfolio optimisation. Frontier and optimiser
+# take a returns matrix (rows = periods, columns = assets); the QP is solved
+# with quadprog::solve.QP. prices_to_returns_matrix() builds the matrix from
+# a long price table.
 
 #' Build an aligned asset returns matrix from a long price table
 #'

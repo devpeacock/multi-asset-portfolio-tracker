@@ -1,11 +1,9 @@
-# Monte Carlo simulation of portfolio outcomes. The heavy path simulation runs
-# in C++ (mc_simulate_cpp); a pure-R reference (mc_simulate_R) mirrors it for
-# validation and benchmarking. monte_carlo() wraps a Portfolio: it fits a
-# multivariate-normal return model to the held assets and summarises the
-# simulated terminal-value distribution (VaR, CVaR, probability of loss).
+# Monte Carlo portfolio simulation. The path loop runs in C++ (mc_simulate_cpp);
+# mc_simulate_R is a pure-R reference used for validation and benchmarking.
+# monte_carlo() fits the return model and summarises the terminal distribution.
 
-# Pure-R reference engine. Uses the same RNG draw order as mc_simulate_cpp(), so
-# identical seeds give identical results. Internal (validation/benchmark only).
+# Pure-R reference engine. Uses the same RNG draw order as mc_simulate_cpp() so
+# identical seeds give identical results.
 mc_simulate_R <- function(mu, L, weights, init_value, horizon, n_sims, keep_paths) {
   n <- length(mu)
   terminal <- numeric(n_sims)
@@ -28,12 +26,10 @@ mc_simulate_R <- function(mu, L, weights, init_value, horizon, n_sims, keep_path
 
 #' Monte Carlo simulation of portfolio outcomes
 #'
-#' Simulates many forward paths of a portfolio's value by drawing correlated
-#' asset returns from a multivariate normal fitted to the held assets' history
-#' (mean vector and covariance, factored with a Cholesky decomposition). The
-#' current allocation is assumed to be maintained over the horizon. The terminal
-#' value distribution is summarised with Value-at-Risk, Expected Shortfall
-#' (CVaR) and the probability of finishing below the starting value.
+#' Draws correlated asset returns from a multivariate normal fitted to the
+#' held assets' history (mean and Cholesky factor of covariance) and compounds
+#' portfolio value over the horizon under the current allocation. Returns the
+#' terminal-value distribution with VaR, CVaR and the probability of loss.
 #'
 #' @param portfolio A [Portfolio].
 #' @param horizon Number of trading days to simulate forward (252 ~ one year).

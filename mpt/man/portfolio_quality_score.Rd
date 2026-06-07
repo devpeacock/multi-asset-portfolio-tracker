@@ -30,16 +30,12 @@ A list with the overall \code{score} (0-100), the three \code{components}
 index, effective number of holdings, and max drawdown).
 }
 \description{
-A composite score blending three equally weighted components, each scaled to
-[0, 1]:
+A composite of three equally weighted components, each in [0, 1]:
 \itemize{
-\item \strong{Sharpe} — annualised Sharpe ratio, divided by \code{sharpe_cap} and clamped
-(a Sharpe of \code{sharpe_cap} or more scores 1).
-\item \strong{Diversification} — based on the Herfindahl index of current weights:
-the effective number of holdings \code{1 / sum(w^2)} rescaled so equal weights
-score 1 and a single position scores 0.
-\item \strong{Drawdown} — \code{1 - min(max_drawdown / drawdown_threshold, 1)}, so a flat
-equity curve scores 1 and a drawdown of \code{drawdown_threshold} scores 0.
+\item \code{Sharpe}: annualised Sharpe divided by \code{sharpe_cap}, clamped to 1.
+\item \code{Diversification}: effective number of holdings \code{1 / sum(w^2)}, rescaled
+so equal weights score 1 and a single position scores 0.
+\item \code{Drawdown}: \code{1 - min(max_drawdown / drawdown_threshold, 1)}.
 }
 }
 \examples{

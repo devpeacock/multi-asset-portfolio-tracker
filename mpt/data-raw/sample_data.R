@@ -1,13 +1,7 @@
-# Build the bundled sample datasets used for the offline demo and examples:
-#   - sample_prices : tidy daily adjusted-close prices for a ~30-asset universe
-#   - sample_assets : metadata (name, asset class) for those assets
-#
-# Prices are REAL historical data fetched once from Yahoo Finance via quantmod,
-# aligned to a common US-equity trading calendar, and bundled so the dashboard
-# works offline and reproducibly. The universe is intentionally broad (a pool of
-# recognisable names across tech/AI, financials, energy, healthcare, consumer,
-# commodities and crypto) so the example transaction history can rotate through
-# different assets over time rather than churn a handful. Re-run to refresh.
+# Build sample_prices and sample_assets. Prices are real Yahoo Finance data
+# (via quantmod), aligned to the US-equity trading calendar. The universe is
+# a 30-asset pool so the sample transaction history can rotate through assets
+# rather than churn a handful. Re-run to refresh.
 
 library(quantmod)
 library(dplyr)

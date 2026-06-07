@@ -13,9 +13,6 @@ run_dashboard(...)
 Invisibly \code{NULL}; called for the side effect of running the app.
 }
 \description{
-Starts the bundled Shiny dashboard: a modern, dark "quant terminal" interface
-for exploring a portfolio (overview, allocation, performance, risk,
-optimisation, and Monte Carlo). The dashboard's packages are optional
-(declared in \code{Suggests}); this function checks they are installed and gives
-an actionable message if not.
+Starts the bundled Shiny dashboard. The dashboard's packages live in
+\code{Suggests}; this function checks they are installed before launching.
 }

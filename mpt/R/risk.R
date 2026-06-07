@@ -1,8 +1,7 @@
-# Risk and performance metrics. Each function takes a plain numeric return
-# series (e.g. from Portfolio$returns()) so they can be reused for the whole
-# portfolio, a single asset, or any benchmark.
+# Risk and performance metrics. Each takes a numeric return series, so the
+# same functions apply to a single asset or to a whole portfolio.
 
-# Internal: a usable return series is numeric, length >= 2, and complete.
+# A usable return series is numeric, length >= 2, complete.
 validate_returns <- function(x, arg = deparse(substitute(x))) {
   if (!is.numeric(x) || length(x) < 2L || anyNA(x)) {
     stop(sprintf(

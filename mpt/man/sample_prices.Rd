@@ -19,12 +19,10 @@ Yahoo Finance, retrieved with the \pkg{quantmod} package.
 sample_prices
 }
 \description{
-Real historical daily adjusted-close prices for a 30-asset demonstration
-universe (large-cap US equities across sectors, gold and silver, and three
-cryptocurrencies), fetched once from Yahoo Finance and bundled so the package
-and its dashboard work offline and reproducibly. Series are aligned to a
-common US-equity trading calendar; assets that listed later (for example
-Palantir, from 2020-09) carry a shorter history. See \link{sample_assets} for the
-accompanying metadata and \code{data-raw/sample_data.R} for how it was built.
+Real daily adjusted-close prices from Yahoo Finance for a 30-asset universe
+(large-cap US equities, gold, silver, three cryptocurrencies). Bundled so
+the package works offline. Aligned to the US-equity trading calendar;
+assets that listed later (e.g. Palantir from 2020-09) have shorter history.
+See \link{sample_assets} for metadata and \code{data-raw/sample_data.R} for the build.
 }
 \keyword{datasets}

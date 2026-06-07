@@ -7,11 +7,10 @@
 #' an example file ships in `system.file("extdata", "sample_transactions.csv",
 #' package = "mpt")`.
 #'
-#' Validation is deliberately strict and fails early with actionable messages:
-#' the required columns must be present, `quantity` and prices must be positive
-#' numbers, dates must parse, each lot must be either fully closed or fully open
-#' (never half), `sell_date` must not precede `buy_date`, and `asset_class`
-#' (if supplied) must be one of [supported_asset_classes].
+#' Validation rules: required columns must be present; `quantity` and prices
+#' must be positive numbers; dates must parse; each lot is either fully closed
+#' or fully open (never half-closed); `sell_date` must not precede `buy_date`;
+#' `asset_class` (if supplied) must be one of [supported_asset_classes].
 #'
 #' @param path Path to the CSV file. Required columns: `ticker`, `quantity`,
 #'   `buy_date`, `buy_price`. Optional columns: `asset_class`, `sell_date`,

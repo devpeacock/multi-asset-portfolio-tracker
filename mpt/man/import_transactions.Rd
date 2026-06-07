@@ -27,11 +27,10 @@ is treated as still open. This is the entry point used to feed a \code{Portfolio
 an example file ships in \code{system.file("extdata", "sample_transactions.csv", package = "mpt")}.
 }
 \details{
-Validation is deliberately strict and fails early with actionable messages:
-the required columns must be present, \code{quantity} and prices must be positive
-numbers, dates must parse, each lot must be either fully closed or fully open
-(never half), \code{sell_date} must not precede \code{buy_date}, and \code{asset_class}
-(if supplied) must be one of \link{supported_asset_classes}.
+Validation rules: required columns must be present; \code{quantity} and prices
+must be positive numbers; dates must parse; each lot is either fully closed
+or fully open (never half-closed); \code{sell_date} must not precede \code{buy_date};
+\code{asset_class} (if supplied) must be one of \link{supported_asset_classes}.
 }
 \examples{
 path <- system.file("extdata", "sample_transactions.csv", package = "mpt")

@@ -1,16 +1,12 @@
-# Portfolio: the package's central object. Built from a transaction list (lots)
-# and a daily price history, it derives positions, valuation, allocation and
-# profit/loss over each lot's entry->exit window, so the portfolio's composition
-# changes through time exactly as the transactions dictate.
+# Portfolio R6 class. Built from a transaction list (lots) and a daily price
+# history; positions, value, weights and P&L are derived from the lots.
 
 #' A multi-asset portfolio built from a transaction list
 #'
-#' `Portfolio` is an [R6][R6::R6Class] class describing a portfolio as a list of
-#' lots (see [import_transactions]). Each lot is held from its `buy_date` up to
-#' — but not including — its `sell_date`; open lots are held through the end of
-#' the available price history. Positions, value, allocation and profit/loss are
-#' all derived from the lots and a daily price history, so they reflect the real
-#' entry and exit timing rather than a static snapshot.
+#' An [R6][R6::R6Class] class describing a portfolio as a list of lots (see
+#' [import_transactions]). A lot is held while `buy_date <= date < sell_date`;
+#' open lots run to the end of the available price history. Positions, value,
+#' allocation and P&L are all derived from the lots and the price history.
 #'
 #' @examples
 #' p <- Portfolio$new(sample_transactions, sample_prices, name = "Demo")
@@ -52,13 +48,13 @@ Portfolio <- R6::R6Class(
   ),
 
   active = list(
-    #' @field tickers Distinct tickers appearing in the lots (read-only).
+    #' @field tickers Distinct tickers appearing in the lots.
     tickers = function() unique(private$.lots$ticker),
-    #' @field n_lots Number of lots (read-only).
+    #' @field n_lots Number of lots.
     n_lots  = function() nrow(private$.lots),
-    #' @field lots The validated lot table (read-only).
+    #' @field lots The validated lot table.
     lots    = function() private$.lots,
-    #' @field prices The aligned daily price history (read-only).
+    #' @field prices The aligned daily price history.
     prices  = function() private$.prices
   ),
 

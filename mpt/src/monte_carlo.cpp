@@ -3,13 +3,11 @@ using namespace Rcpp;
 
 // Monte Carlo engine for correlated multi-asset portfolio paths.
 //
-// Draws standard-normal shocks with R's RNG (R::rnorm), so for a given seed the
-// results match the pure-R reference mc_simulate_R() exactly. The shocks are
-// turned into correlated asset returns r = mu + L %*% z using the lower-
-// triangular Cholesky factor L of the covariance matrix; the weighted portfolio
-// return is compounded over the horizon. Returns the terminal value of every
-// simulated path (and, optionally, the full set of paths). This nested
-// simulation loop is the workload where C++ clearly beats interpreted R.
+// Draws shocks with R's RNG (R::rnorm), so a given seed reproduces the R
+// reference mc_simulate_R() exactly. Shocks become correlated asset returns
+// r = mu + L %*% z using the lower-triangular Cholesky factor L; the weighted
+// portfolio return is compounded over the horizon. Returns the terminal value
+// of each simulated path (and, optionally, the full set of paths).
 //
 // [[Rcpp::export]]
 List mc_simulate_cpp(NumericVector mu, NumericMatrix L, NumericVector weights,

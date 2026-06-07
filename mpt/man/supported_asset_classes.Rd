@@ -7,13 +7,11 @@
 supported_asset_classes()
 }
 \value{
-A character vector of supported asset-class identifiers.
+A character vector.
 }
 \description{
-Returns the set of asset classes recognised throughout the package. This is
-the single source of truth used when validating imported holdings and when
-constructing \code{Asset} objects, so that the accepted values never drift apart
-between different parts of the package.
+The asset-class identifiers recognised across the package: used to validate
+imported transactions and to drive class-based allocation.
 }
 \examples{
 supported_asset_classes()

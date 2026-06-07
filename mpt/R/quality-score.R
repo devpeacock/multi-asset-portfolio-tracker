@@ -1,19 +1,13 @@
-# A transparent, defensible portfolio "quality score" on a 0-100 scale. It
-# blends three components, each mapped to [0, 1] and explainable in one
-# sentence: risk-adjusted return (Sharpe), diversification (Herfindahl /
-# effective number of holdings), and resilience (historical max drawdown).
+# Composite 0-100 portfolio score. Blends three components in [0, 1]:
+# Sharpe, diversification (HHI / effective number of holdings) and drawdown.
 
 #' Portfolio quality score (0-100)
 #'
-#' A composite score blending three equally weighted components, each scaled to
-#' \[0, 1\]:
-#' * **Sharpe** — annualised Sharpe ratio, divided by `sharpe_cap` and clamped
-#'   (a Sharpe of `sharpe_cap` or more scores 1).
-#' * **Diversification** — based on the Herfindahl index of current weights:
-#'   the effective number of holdings `1 / sum(w^2)` rescaled so equal weights
-#'   score 1 and a single position scores 0.
-#' * **Drawdown** — `1 - min(max_drawdown / drawdown_threshold, 1)`, so a flat
-#'   equity curve scores 1 and a drawdown of `drawdown_threshold` scores 0.
+#' A composite of three equally weighted components, each in \[0, 1\]:
+#' * `Sharpe`: annualised Sharpe divided by `sharpe_cap`, clamped to 1.
+#' * `Diversification`: effective number of holdings `1 / sum(w^2)`, rescaled
+#'   so equal weights score 1 and a single position scores 0.
+#' * `Drawdown`: `1 - min(max_drawdown / drawdown_threshold, 1)`.
 #'
 #' @param portfolio A [Portfolio].
 #' @param component_weights Length-3 numeric weight for the Sharpe,

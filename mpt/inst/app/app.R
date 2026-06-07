@@ -110,7 +110,7 @@ ui <- dashboardPage(
           div(class = "mpt-empty-or", "or"),
           actionButton("load_sample", "Load example portfolio"),
           p(class = "mpt-empty-note", HTML(
-            "Expected columns: <code>ticker, asset_class, quantity, buy_date, buy_price, sell_date, sell_price</code>.<br/>Positions are valued against the bundled price history (a 30-name universe across tech, financials, energy, healthcare, consumer, commodities and crypto) — load the example to see the full set."))
+            "Expected columns: <code>ticker, asset_class, quantity, buy_date, buy_price, sell_date, sell_price</code>.<br/>Positions are valued against the bundled price history (a 30-name universe across tech, financials, energy, healthcare, consumer, commodities and crypto). Load the example to see the full set."))
         )
       )
     ),

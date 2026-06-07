@@ -9,12 +9,10 @@ A multi-asset portfolio built from a transaction list
 A multi-asset portfolio built from a transaction list
 }
 \details{
-\code{Portfolio} is an \link[R6:R6Class]{R6} class describing a portfolio as a list of
-lots (see \link{import_transactions}). Each lot is held from its \code{buy_date} up to
-— but not including — its \code{sell_date}; open lots are held through the end of
-the available price history. Positions, value, allocation and profit/loss are
-all derived from the lots and a daily price history, so they reflect the real
-entry and exit timing rather than a static snapshot.
+An \link[R6:R6Class]{R6} class describing a portfolio as a list of lots (see
+\link{import_transactions}). A lot is held while \verb{buy_date <= date < sell_date};
+open lots run to the end of the available price history. Positions, value,
+allocation and P&L are all derived from the lots and the price history.
 }
 \examples{
 p <- Portfolio$new(sample_transactions, sample_prices, name = "Demo")
@@ -33,13 +31,13 @@ p$pnl()
 \section{Active bindings}{
 \if{html}{\out{<div class="r6-active-bindings">}}
 \describe{
-\item{\code{tickers}}{Distinct tickers appearing in the lots (read-only).}
+\item{\code{tickers}}{Distinct tickers appearing in the lots.}
 
-\item{\code{n_lots}}{Number of lots (read-only).}
+\item{\code{n_lots}}{Number of lots.}
 
-\item{\code{lots}}{The validated lot table (read-only).}
+\item{\code{lots}}{The validated lot table.}
 
-\item{\code{prices}}{The aligned daily price history (read-only).}
+\item{\code{prices}}{The aligned daily price history.}
 }
 \if{html}{\out{</div>}}
 }

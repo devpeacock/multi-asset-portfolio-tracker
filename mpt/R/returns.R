@@ -1,6 +1,4 @@
-# Return calculations used across the analytics layer. All functions are
-# vectorised and operate on plain numeric series, so they compose with the
-# Portfolio methods and with the risk metrics in risk.R.
+# Return calculations. Vectorised; take a numeric series of prices or values.
 
 #' Period-over-period returns of a numeric series
 #'

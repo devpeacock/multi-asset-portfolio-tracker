@@ -1,10 +1,7 @@
 #' Launch the portfolio analytics dashboard
 #'
-#' Starts the bundled Shiny dashboard: a modern, dark "quant terminal" interface
-#' for exploring a portfolio (overview, allocation, performance, risk,
-#' optimisation, and Monte Carlo). The dashboard's packages are optional
-#' (declared in `Suggests`); this function checks they are installed and gives
-#' an actionable message if not.
+#' Starts the bundled Shiny dashboard. The dashboard's packages live in
+#' `Suggests`; this function checks they are installed before launching.
 #'
 #' @param ... Passed on to [shiny::runApp()] (e.g. `launch.browser`, `port`).
 #' @return Invisibly `NULL`; called for the side effect of running the app.

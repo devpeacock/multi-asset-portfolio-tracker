@@ -1,6 +1,5 @@
-# Internal assertion helpers used across the package for defensive programming.
-# They fail fast with a clear, actionable message and otherwise return their
-# input invisibly, so they can be dropped in front of any function body.
+# Internal assertion helpers. Each stops with a clear message or returns its
+# input invisibly so it can sit at the top of a function body.
 
 #' Assert that a value is a single non-empty string
 #'

@@ -36,12 +36,10 @@ An object of class \code{"mc_result"}: a list with the simulated
 \code{prob_loss}). VaR and CVaR are reported as losses in value terms.
 }
 \description{
-Simulates many forward paths of a portfolio's value by drawing correlated
-asset returns from a multivariate normal fitted to the held assets' history
-(mean vector and covariance, factored with a Cholesky decomposition). The
-current allocation is assumed to be maintained over the horizon. The terminal
-value distribution is summarised with Value-at-Risk, Expected Shortfall
-(CVaR) and the probability of finishing below the starting value.
+Draws correlated asset returns from a multivariate normal fitted to the
+held assets' history (mean and Cholesky factor of covariance) and compounds
+portfolio value over the horizon under the current allocation. Returns the
+terminal-value distribution with VaR, CVaR and the probability of loss.
 }
 \examples{
 p <- Portfolio$new(sample_transactions, sample_prices)
